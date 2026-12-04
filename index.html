@@ -69,7 +69,7 @@
     </header>
 
     <main class="max-w-4xl mx-auto px-4 mt-5 space-y-5">
-      <!-- Ringkasan Kolektif -->
+      <!-- Ringkasan Kolektif + Overview Non-Tunai vs Tunai -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-end justify-between gap-2 mb-2">
           <div>
@@ -87,6 +87,18 @@
         <div class="flex justify-between text-xs text-slate-500 mt-2">
           <span id="groupPercent">0% tercapai</span>
           <span id="lunasCount">0 / 17 orang lunas</span>
+        </div>
+
+        <!-- Overview Non-Tunai vs Tunai -->
+        <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Non-Tunai (BorderPay)</p>
+            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5" id="totalNonCash">Rp 0</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tunai (Cash)</p>
+            <p class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5" id="totalCash">Rp 0</p>
+          </div>
         </div>
       </section>
 
@@ -149,6 +161,22 @@
               </select>
             </div>
 
+            <!-- Rincian Biaya Admin + MDR -->
+            <div id="feePreview" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+              <div class="flex justify-between text-slate-600">
+                <span>Masuk Tabungan</span>
+                <span id="prevNet" class="font-semibold">Rp 0</span>
+              </div>
+              <div class="flex justify-between text-slate-500">
+                <span>Biaya Admin + MDR (0,7% + Rp 200)</span>
+                <span id="prevFee">Rp 0</span>
+              </div>
+              <div class="flex justify-between text-slate-900 font-bold border-t border-slate-200 pt-1">
+                <span>Total Bayar</span>
+                <span id="prevGross">Rp 0</span>
+              </div>
+            </div>
+
             <button
               type="submit"
               id="payBtn"
@@ -205,7 +233,7 @@
       </div>
 
       <div class="bg-slate-50 rounded-xl p-4 text-center border border-slate-200 space-y-3">
-        <p class="text-xs text-slate-500">Total yang harus dibayar</p>
+        <p class="text-xs text-slate-500">Total yang harus dibayar (termasuk Admin & MDR)</p>
         <p class="text-2xl font-extrabold text-slate-900" id="modalAmount">Rp 0</p>
 
         <!-- QR Container -->
@@ -250,6 +278,29 @@
 
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
+    function calcFee(net) {
+      const n = Math.round(Number(net || 0));
+      if (n < 10000) return { net: n, fee: 0, gross: n };
+      const gross = Math.ceil((n + 200) / 0.993);
+      return { net: n, fee: gross - n, gross };
+    }
+
+    function updateFeePreview() {
+      const val = Number(document.getElementById('payAmount').value || 0);
+      const box = document.getElementById('feePreview');
+      if (val >= 10000) {
+        const c = calcFee(val);
+        document.getElementById('prevNet').textContent = rp(c.net);
+        document.getElementById('prevFee').textContent = rp(c.fee);
+        document.getElementById('prevGross').textContent = rp(c.gross);
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('payAmount').addEventListener('input', updateFeePreview);
+
     async function apiCall(payload) {
       const res = await fetch(GAS_API_URL, {
         method: 'POST',
@@ -258,7 +309,6 @@
       return await res.json();
     }
 
-    // Auto-login jika sesi tersimpan
     if (currentUid) {
       showApp();
     }
@@ -339,15 +389,15 @@
       document.getElementById('eventTitle').textContent = settings.event_name || 'Tabungan Bersama';
       document.getElementById('userBadge').textContent = `${me.nama} (${me.uid})`;
 
-      // Kolektif
       const pct = Math.min(100, Math.round((summary.total_collected / summary.total_target) * 100));
       document.getElementById('totalCollected').textContent = rp(summary.total_collected);
       document.getElementById('totalTarget').textContent = rp(summary.total_target);
       document.getElementById('groupProgressBar').style.width = pct + '%';
       document.getElementById('groupPercent').textContent = `${pct}% tercapai`;
       document.getElementById('lunasCount').textContent = `${summary.lunas_count} / ${summary.member_count} orang lunas`;
+      document.getElementById('totalNonCash').textContent = rp(summary.total_non_cash);
+      document.getElementById('totalCash').textContent = rp(summary.total_cash);
 
-      // Role check
       if (me.role === 'admin') {
         document.getElementById('memberSection').classList.add('hidden');
         document.getElementById('adminSection').classList.remove('hidden');
@@ -367,7 +417,6 @@
         document.getElementById('meProgressBar').style.width = myPct + '%';
       }
 
-      // Render 17 Anggota
       document.getElementById('panelMembers').innerHTML = members.map(m => {
         const p = Math.min(100, Math.round((m.total_paid / m.target_amount) * 100));
         const isLunas = Number(m.total_paid) >= Number(m.target_amount);
@@ -390,7 +439,6 @@
         `;
       }).join('');
 
-      // Render Riwayat Transaksi
       if (!transactions.length) {
         document.getElementById('panelHistory').innerHTML = '<p class="p-6 text-center text-sm text-slate-500">Belum ada transaksi.</p>';
       } else {
@@ -426,15 +474,16 @@
 
     function setAmount(val) {
       document.getElementById('payAmount').value = val;
+      updateFeePreview();
     }
 
     function setRemainingAmount() {
       if (!dashboardData || !dashboardData.me) return;
       const rem = Math.max(10000, Number(dashboardData.me.target_amount) - Number(dashboardData.me.total_paid));
       document.getElementById('payAmount').value = rem;
+      updateFeePreview();
     }
 
-    // Submit Pembayaran BorderPay
     document.getElementById('payForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const amount = Number(document.getElementById('payAmount').value);
@@ -464,7 +513,6 @@
       }
     });
 
-    // Submit Tunai Admin
     document.getElementById('cashForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('cashBtn');
@@ -491,7 +539,8 @@
     function openPaymentModal(tx) {
       activeOrderId = tx.order_id;
       document.getElementById('modalOrderId').textContent = tx.order_id;
-      document.getElementById('modalAmount').textContent = rp(tx.amount);
+      const c = calcFee(tx.amount);
+      document.getElementById('modalAmount').textContent = rp(c.gross);
 
       const qrBox = document.getElementById('qrBox');
       const vaBox = document.getElementById('vaBox');
@@ -504,7 +553,11 @@
         qrBox.classList.remove('hidden');
         const qrEl = document.getElementById('qrcode');
         qrEl.innerHTML = '';
-        new QRCode(qrEl, { text: tx.qr_string, width: 200, height: 200 });
+        if (/^(https?:\/\/|data:image\/)/i.test(tx.qr_string)) {
+          qrEl.innerHTML = `<img src="${tx.qr_string}" alt="QRIS" class="w-52 h-52 object-contain mx-auto" />`;
+        } else {
+          new QRCode(qrEl, { text: tx.qr_string, width: 200, height: 200 });
+        }
       }
       if (tx.va_number) {
         vaBox.classList.remove('hidden');
