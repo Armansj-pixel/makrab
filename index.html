@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabungan Bersama — Kegiatan Maret 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-7 border border-slate-200">
+      <div class="mb-6 text-center">
+        <div class="w-12 h-12 rounded-xl bg-slate-900 text-white font-bold text-lg flex items-center justify-center mx-auto mb-3">
+          TB
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">Tabungan Bersama Sekampung</h1>
+        <p class="text-sm text-slate-500 mt-1">Target Rp 7.500.000 • 17 Anggota • Maret 2027</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Masukkan UID Anggota
+          </label>
+          <input
+            type="text"
+            id="uidInput"
+            placeholder="Contoh: KPG-01"
+            required
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900 uppercase font-mono text-base"
+          />
+        </div>
+        <button
+          type="submit"
+          id="loginBtn"
+          class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition"
+        >
+          Masuk ke Dashboard
+        </button>
+        <p id="loginError" class="text-sm text-red-600 text-center hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="appView" class="hidden pb-16">
+    <!-- Topbar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-sm">
+      <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <h1 class="font-bold text-base leading-tight" id="eventTitle">Tabungan Bersama</h1>
+          <p class="text-xs text-slate-300" id="userBadge">-</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadDashboard()" class="px-3 py-1.5 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
+            Refresh
+          </button>
+          <button onclick="logout()" class="px-3 py-1.5 text-xs rounded-lg bg-red-600/90 hover:bg-red-600">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-5 space-y-5">
+      <!-- Ringkasan Kolektif -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Dana Terkumpul</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="totalCollected">Rp 0</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500">Target Bersama</p>
+            <p class="text-sm font-bold text-slate-700" id="totalTarget">Rp 7.500.000</p>
+          </div>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+          <div id="groupProgressBar" class="bg-emerald-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-slate-500 mt-2">
+          <span id="groupPercent">0% tercapai</span>
+          <span id="lunasCount">0 / 17 orang lunas</span>
+        </div>
+      </section>
+
+      <!-- Kartu Anggota (Non-Admin) -->
+      <section id="memberSection" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Status Pribadi -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-400">Tabungan Anda</p>
+            <h2 class="text-xl font-bold mt-0.5" id="meName">-</h2>
+            <div class="mt-4 space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Sudah Disetor</span>
+                <span class="font-bold text-emerald-400" id="mePaid">Rp 0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Target Pribadi</span>
+                <span class="font-semibold" id="meTarget">Rp 442.000</span>
+              </div>
+              <div class="flex justify-between border-t border-slate-700 pt-2">
+                <span class="text-slate-300">Sisa Kekurangan</span>
+                <span class="font-bold text-white" id="meRemaining">Rp 442.000</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
+              <div id="meProgressBar" class="bg-emerald-400 h-2.5 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Bayar via BorderPay -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <h3 class="font-bold text-slate-900 mb-3">Setor Tabungan (BorderPay)</h3>
+          <form id="payForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Setoran (Rp)</label>
+              <input
+                type="number"
+                id="payAmount"
+                min="10000"
+                step="1000"
+                placeholder="100000"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900 font-semibold"
+              />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="setAmount(50000)" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">50rb</button>
+                <button type="button" onclick="setAmount(100000)" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">100rb</button>
+                <button type="button" onclick="setAmount(150000)" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-slate-200 font-medium">150rb</button>
+                <button type="button" onclick="setRemainingAmount()" class="px-2.5 py-1 text-xs rounded-lg bg-slate-900 text-white hover:bg-slate-800 font-medium">Lunasi Sisa</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Metode Pembayaran</label>
+              <select id="payMethod" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm">
+                <option value="QRIS">QRIS (Semua E-Wallet & M-Banking)</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              id="payBtn"
+              class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition"
+            >
+              Buat Tagihan Pembayaran
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Panel Admin (Bendahara) -->
+      <section id="adminSection" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-3">Input Setoran Tunai (Khusus Bendahara)</h3>
+        <form id="cashForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <select id="cashMemberUid" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+          <input type="number" id="cashAmount" placeholder="Nominal (Rp)" min="1000" required class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <input type="text" id="cashNotes" placeholder="Catatan (opsional)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <button type="submit" id="cashBtn" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">
+            Catat Tunai
+          </button>
+        </form>
+      </section>
+
+      <!-- Tabs: Riwayat & Transparansi Anggota -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="flex border-b border-slate-200 bg-slate-50">
+          <button onclick="switchTab('members')" id="tabMembers" class="flex-1 py-3 text-sm font-semibold border-b-2 border-slate-900 text-slate-900">
+            Progres 17 Anggota
+          </button>
+          <button onclick="switchTab('history')" id="tabHistory" class="flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500">
+            Riwayat Transaksi
+          </button>
+        </div>
+
+        <!-- Daftar 17 Anggota -->
+        <div id="panelMembers" class="divide-y divide-slate-100"></div>
+
+        <!-- Riwayat Transaksi -->
+        <div id="panelHistory" class="hidden divide-y divide-slate-100"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PEMBAYARAN BORDERPAY -->
+  <div id="paymentModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 class="font-bold text-lg text-slate-900">Instruksi Pembayaran</h3>
+          <p class="text-xs font-mono text-slate-500" id="modalOrderId">-</p>
+        </div>
+        <button onclick="closePaymentModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-4 text-center border border-slate-200 space-y-3">
+        <p class="text-xs text-slate-500">Total yang harus dibayar</p>
+        <p class="text-2xl font-extrabold text-slate-900" id="modalAmount">Rp 0</p>
+
+        <!-- QR Container -->
+        <div id="qrBox" class="hidden flex flex-col items-center justify-center pt-2">
+          <div id="qrcode" class="p-3 bg-white rounded-xl border border-slate-200 inline-block"></div>
+          <p class="text-xs text-slate-500 mt-2">Scan QRIS menggunakan aplikasi e-wallet / m-banking</p>
+        </div>
+
+        <!-- VA Container -->
+        <div id="vaBox" class="hidden pt-2">
+          <p class="text-xs text-slate-500">Nomor Virtual Account / Kode Bayar</p>
+          <p class="text-xl font-mono font-bold text-slate-900 mt-1" id="modalVaNumber">-</p>
+          <button onclick="copyVa()" class="mt-2 px-3 py-1 text-xs rounded-lg bg-slate-900 text-white">Salin Nomor</button>
+        </div>
+
+        <!-- Link Pembayaran -->
+        <div id="urlBox" class="hidden pt-2">
+          <a id="modalPayUrl" href="#" target="_blank" class="inline-block px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">
+            Buka Halaman Pembayaran BorderPay
+          </a>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="checkCurrentPayment()" id="checkStatusBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+          Cek Status Pembayaran
+        </button>
+        <button onclick="closePaymentModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL DEPLOYMENT GOOGLE APPS SCRIPT ANDA
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxpu65Ca5r29sC9UFF2WRvtIvX7QRceejM_F16mboqgP9hEbjntComiyjZ6K66FOLMW/exec';
+
+    let currentUid = localStorage.getItem('tabungan_uid') || '';
+    let dashboardData = null;
+    let activeOrderId = null;
+
+    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    async function apiCall(payload) {
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // Auto-login jika sesi tersimpan
+    if (currentUid) {
+      showApp();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const uid = document.getElementById('uidInput').value.trim().toUpperCase();
+      const btn = document.getElementById('loginBtn');
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa UID...';
+
+      try {
+        const res = await apiCall({ action: 'login', uid });
+        if (!res.success) {
+          errEl.textContent = res.message;
+          errEl.classList.remove('hidden');
+        } else {
+          currentUid = res.member.uid;
+          localStorage.setItem('tabungan_uid', currentUid);
+          showApp();
+        }
+      } catch (err) {
+        errEl.textContent = 'Gagal terhubung ke server: ' + err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Dashboard';
+      }
+    });
+
+    function showApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      loadDashboard();
+      loadPaymentMethods();
+    }
+
+    function logout() {
+      localStorage.removeItem('tabungan_uid');
+      currentUid = '';
+      location.reload();
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await apiCall({ action: 'getDashboard', uid: currentUid });
+        if (!res.success) {
+          alert(res.message);
+          logout();
+          return;
+        }
+        dashboardData = res;
+        renderDashboard(res);
+      } catch (err) {
+        alert('Gagal memuat data: ' + err.message);
+      }
+    }
+
+    async function loadPaymentMethods() {
+      try {
+        const res = await apiCall({ action: 'getPaymentMethods' });
+        if (res.success && res.methods && res.methods.length > 0) {
+          const sel = document.getElementById('payMethod');
+          sel.innerHTML = res.methods.map(m => {
+            const code = m.code || m.id || m.payment_method;
+            const name = m.name || m.label || code;
+            return `<option value="${code}">${name}</option>`;
+          }).join('');
+        }
+      } catch (_) {}
+    }
+
+    function renderDashboard(data) {
+      const { settings, me, summary, members, transactions } = data;
+
+      document.getElementById('eventTitle').textContent = settings.event_name || 'Tabungan Bersama';
+      document.getElementById('userBadge').textContent = `${me.nama} (${me.uid})`;
+
+      // Kolektif
+      const pct = Math.min(100, Math.round((summary.total_collected / summary.total_target) * 100));
+      document.getElementById('totalCollected').textContent = rp(summary.total_collected);
+      document.getElementById('totalTarget').textContent = rp(summary.total_target);
+      document.getElementById('groupProgressBar').style.width = pct + '%';
+      document.getElementById('groupPercent').textContent = `${pct}% tercapai`;
+      document.getElementById('lunasCount').textContent = `${summary.lunas_count} / ${summary.member_count} orang lunas`;
+
+      // Role check
+      if (me.role === 'admin') {
+        document.getElementById('memberSection').classList.add('hidden');
+        document.getElementById('adminSection').classList.remove('hidden');
+        document.getElementById('cashMemberUid').innerHTML = members.map(m =>
+          `<option value="${m.uid}">${m.uid} - ${m.nama}</option>`
+        ).join('');
+      } else {
+        document.getElementById('memberSection').classList.remove('hidden');
+        document.getElementById('adminSection').classList.add('hidden');
+
+        const remaining = Math.max(0, Number(me.target_amount) - Number(me.total_paid));
+        const myPct = Math.min(100, Math.round((me.total_paid / me.target_amount) * 100));
+        document.getElementById('meName').textContent = me.nama;
+        document.getElementById('mePaid').textContent = rp(me.total_paid);
+        document.getElementById('meTarget').textContent = rp(me.target_amount);
+        document.getElementById('meRemaining').textContent = remaining === 0 ? 'LUNAS' : rp(remaining);
+        document.getElementById('meProgressBar').style.width = myPct + '%';
+      }
+
+      // Render 17 Anggota
+      document.getElementById('panelMembers').innerHTML = members.map(m => {
+        const p = Math.min(100, Math.round((m.total_paid / m.target_amount) * 100));
+        const isLunas = Number(m.total_paid) >= Number(m.target_amount);
+        return `
+          <div class="p-4 flex items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">${m.uid}</span>
+                <p class="font-semibold text-sm text-slate-900 truncate">${m.nama}</p>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
+                <div class="${isLunas ? 'bg-emerald-600' : 'bg-slate-900'} h-1.5 rounded-full" style="width:${p}%"></div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-bold ${isLunas ? 'text-emerald-600' : 'text-slate-900'}">${rp(m.total_paid)}</p>
+              <p class="text-[11px] text-slate-500">${isLunas ? 'Lunas' : `Kurang ${rp(m.target_amount - m.total_paid)}`}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Riwayat Transaksi
+      if (!transactions.length) {
+        document.getElementById('panelHistory').innerHTML = '<p class="p-6 text-center text-sm text-slate-500">Belum ada transaksi.</p>';
+      } else {
+        document.getElementById('panelHistory').innerHTML = transactions.map(tx => {
+          const badge = tx.status === 'PAID'
+            ? 'bg-emerald-100 text-emerald-700'
+            : tx.status === 'PENDING'
+              ? 'bg-slate-200 text-slate-700'
+              : 'bg-red-100 text-red-700';
+          return `
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded ${badge}">${tx.status}</span>
+                  <span class="text-xs font-mono text-slate-500">${tx.member_uid}</span>
+                  <span class="text-xs text-slate-400">• ${tx.payment_method}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">${new Date(tx.created_at).toLocaleString('id-ID')}</p>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-sm text-slate-900">${rp(tx.amount)}</p>
+                ${tx.status === 'PENDING' ? `
+                  <button onclick='openPaymentModal(${JSON.stringify(tx)})' class="text-xs text-slate-900 underline mt-1">
+                    Lihat Bayar
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function setAmount(val) {
+      document.getElementById('payAmount').value = val;
+    }
+
+    function setRemainingAmount() {
+      if (!dashboardData || !dashboardData.me) return;
+      const rem = Math.max(10000, Number(dashboardData.me.target_amount) - Number(dashboardData.me.total_paid));
+      document.getElementById('payAmount').value = rem;
+    }
+
+    // Submit Pembayaran BorderPay
+    document.getElementById('payForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById('payAmount').value);
+      const payment_method = document.getElementById('payMethod').value;
+      const btn = document.getElementById('payBtn');
+      btn.disabled = true;
+      btn.textContent = 'Membuat tagihan...';
+
+      try {
+        const res = await apiCall({
+          action: 'createPayment',
+          uid: currentUid,
+          amount,
+          payment_method
+        });
+        if (!res.success) {
+          alert('Gagal membuat pembayaran: ' + res.message);
+        } else {
+          openPaymentModal(res.transaction);
+          loadDashboard();
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buat Tagihan Pembayaran';
+      }
+    });
+
+    // Submit Tunai Admin
+    document.getElementById('cashForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('cashBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiCall({
+          action: 'manualCash',
+          admin_uid: currentUid,
+          target_uid: document.getElementById('cashMemberUid').value,
+          amount: Number(document.getElementById('cashAmount').value),
+          notes: document.getElementById('cashNotes').value
+        });
+        alert(res.message);
+        if (res.success) {
+          document.getElementById('cashAmount').value = '';
+          document.getElementById('cashNotes').value = '';
+          loadDashboard();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function openPaymentModal(tx) {
+      activeOrderId = tx.order_id;
+      document.getElementById('modalOrderId').textContent = tx.order_id;
+      document.getElementById('modalAmount').textContent = rp(tx.amount);
+
+      const qrBox = document.getElementById('qrBox');
+      const vaBox = document.getElementById('vaBox');
+      const urlBox = document.getElementById('urlBox');
+      qrBox.classList.add('hidden');
+      vaBox.classList.add('hidden');
+      urlBox.classList.add('hidden');
+
+      if (tx.qr_string) {
+        qrBox.classList.remove('hidden');
+        const qrEl = document.getElementById('qrcode');
+        qrEl.innerHTML = '';
+        new QRCode(qrEl, { text: tx.qr_string, width: 200, height: 200 });
+      }
+      if (tx.va_number) {
+        vaBox.classList.remove('hidden');
+        document.getElementById('modalVaNumber').textContent = tx.va_number;
+      }
+      if (tx.payment_url) {
+        urlBox.classList.remove('hidden');
+        document.getElementById('modalPayUrl').href = tx.payment_url;
+      }
+
+      const modal = document.getElementById('paymentModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePaymentModal() {
+      const modal = document.getElementById('paymentModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyVa() {
+      const va = document.getElementById('modalVaNumber').textContent;
+      navigator.clipboard.writeText(va);
+      alert('Nomor VA disalin: ' + va);
+    }
+
+    async function checkCurrentPayment() {
+      if (!activeOrderId) return;
+      const btn = document.getElementById('checkStatusBtn');
+      btn.disabled = true;
+      btn.textContent = 'Mengecek...';
+      try {
+        const res = await apiCall({ action: 'checkStatus', order_id: activeOrderId });
+        if (res.success) {
+          if (res.transaction.status === 'PAID') {
+            alert('Pembayaran berhasil diterima! Saldo tabungan sudah diperbarui.');
+            closePaymentModal();
+            loadDashboard();
+          } else {
+            alert('Status saat ini: ' + res.transaction.status);
+          }
+        } else {
+          alert(res.message);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Cek Status Pembayaran';
+      }
+    }
+
+    function switchTab(tab) {
+      const isMembers = tab === 'members';
+      document.getElementById('panelMembers').classList.toggle('hidden', !isMembers);
+      document.getElementById('panelHistory').classList.toggle('hidden', isMembers);
+      document.getElementById('tabMembers').className = isMembers
+        ? 'flex-1 py-3 text-sm font-semibold border-b-2 border-slate-900 text-slate-900'
+        : 'flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500';
+      document.getElementById('tabHistory').className = !isMembers
+        ? 'flex-1 py-3 text-sm font-semibold border-b-2 border-slate-900 text-slate-900'
+        : 'flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500';
+    }
+  </script>
+</body>
+</html>
