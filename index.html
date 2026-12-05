@@ -174,7 +174,7 @@
                 <span id="prevNet" class="font-semibold">Rp 0</span>
               </div>
               <div class="flex justify-between text-slate-500">
-                <span>Biaya Admin + MDR (0,7% + Rp 200)</span>
+                <span id="prevFeeLabel">Biaya Admin + MDR</span>
                 <span id="prevFee">Rp 0</span>
               </div>
               <div class="flex justify-between text-slate-900 font-bold border-t border-slate-200 pt-1">
@@ -240,7 +240,7 @@
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
           <div class="mb-3">
             <h3 class="font-bold text-slate-900">3. Tarik Saldo / Withdraw (BorderPay)</h3>
-            <p class="text-xs text-slate-500">Nominal di bawah adalah jumlah bersih yang diterima di rekening tujuan.</p>
+            <p class="text-xs text-slate-500">Nominal di bawah adalah jumlah bersih yang diterima di rekening tujuan (maksimal sebesar Sisa Hak Project Ini).</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
@@ -283,7 +283,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pemilik Rekening</label>
-              <input type="text" id="poAccName" placeholder="Arman Dion Sakti" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <input type="text" id="poAccName" placeholder="Nama Pemilik Rekening" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Admin</label>
@@ -335,7 +335,7 @@
       </div>
 
       <div class="bg-slate-50 rounded-xl p-4 text-center border border-slate-200 space-y-3">
-        <p class="text-xs text-slate-500">Total yang harus dibayar (termasuk Admin & MDR)</p>
+        <p class="text-xs text-slate-500" id="modalAmountLabel">Total yang harus dibayar</p>
         <p class="text-2xl font-extrabold text-slate-900" id="modalAmount">Rp 0</p>
 
         <div id="qrBox" class="hidden flex flex-col items-center justify-center pt-2">
@@ -376,20 +376,31 @@
 
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
-    function calcFee(net) {
+    function calcFee(net, method) {
       const n = Math.round(Number(net || 0));
-      if (n < 10000) return { net: n, fee: 0, gross: n };
-      const gross = Math.ceil((n + 200) / 0.993);
+      const m = String(method || 'QRIS').toUpperCase();
+
+      if (m.indexOf('QRIS') === -1 || n < 10000) {
+        return { net: n, fee: 0, gross: n };
+      }
+
+      const tryUnder100k = Math.ceil((n + 300) / 0.993);
+      const gross = tryUnder100k >= 100000 ? Math.ceil(n / 0.99) : tryUnder100k;
       return { net: n, fee: gross - n, gross };
     }
 
     function updateFeePreview() {
       const val = Number(document.getElementById('payAmount').value || 0);
+      const method = document.getElementById('payMethod').value;
       const box = document.getElementById('feePreview');
+
       if (val >= 10000) {
-        const c = calcFee(val);
+        const c = calcFee(val, method);
         document.getElementById('prevNet').textContent = rp(c.net);
-        document.getElementById('prevFee').textContent = rp(c.fee);
+        document.getElementById('prevFeeLabel').textContent = c.fee > 0
+          ? (c.gross >= 100000 ? 'Biaya Admin QRIS (1%)' : 'Biaya Admin QRIS (0,7% + Rp 300)')
+          : 'Biaya Admin VA';
+        document.getElementById('prevFee').textContent = c.fee > 0 ? rp(c.fee) : 'Di halaman BorderPay';
         document.getElementById('prevGross').textContent = rp(c.gross);
         box.classList.remove('hidden');
       } else {
@@ -398,6 +409,7 @@
     }
 
     document.getElementById('payAmount').addEventListener('input', updateFeePreview);
+    document.getElementById('payMethod').addEventListener('change', updateFeePreview);
 
     async function apiCall(payload) {
       const res = await fetch(GAS_API_URL, {
@@ -477,6 +489,7 @@
             const name = m.name || m.label || code;
             return `<option value="${code}">${name}</option>`;
           }).join('');
+          updateFeePreview();
         }
       } catch (_) {}
     }
@@ -776,7 +789,10 @@
     function openPaymentModal(tx) {
       activeOrderId = tx.order_id;
       document.getElementById('modalOrderId').textContent = tx.order_id;
-      const c = calcFee(tx.amount);
+      const c = calcFee(tx.amount, tx.payment_method);
+      document.getElementById('modalAmountLabel').textContent = c.fee > 0
+        ? 'Total yang harus dibayar (termasuk Admin & MDR QRIS)'
+        : 'Nominal setoran (biaya VA mengikuti halaman BorderPay)';
       document.getElementById('modalAmount').textContent = rp(c.gross);
 
       const qrBox = document.getElementById('qrBox');
