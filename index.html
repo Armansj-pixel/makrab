@@ -16,6 +16,53 @@
     #panelMembers>div,#panelHistory>div,#panelExpenses>div,#panelPayouts>div{padding:1.1rem 1.25rem} #panelMembers>div:hover,#panelHistory>div:hover,#panelExpenses>div:hover,#panelPayouts>div:hover{background:#fafbfc}
     #paymentModal>div{border-radius:24px} @media(max-width:640px){#appView main{margin-top:1rem}#appView main>section:first-child{padding:1.1rem}#loginView>div{padding:1.5rem}}
   </style>
+
+  <style id="makrab-premium-theme">
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+    :root{--ink:#14251f;--muted:#728078;--line:#e5ebe5;--paper:#f4f6f1;--green:#1d624b;--green2:#2f8062;--gold:#c79b53;--shadow:0 18px 48px rgba(23,47,37,.075)}
+    html{scroll-behavior:smooth} body{font-family:'DM Sans',sans-serif!important;background:radial-gradient(ellipse at 12% 0%,rgba(210,225,207,.56),transparent 34%),linear-gradient(180deg,#f7f8f4 0%,#f1f4ef 100%)!important;color:var(--ink)!important}
+    #loginView{background:radial-gradient(ellipse at 20% 10%,#42725c 0%,#173b30 42%,#10271f 100%)!important;position:relative;overflow:hidden}
+    #loginView:before,#loginView:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%;width:540px;height:540px;pointer-events:none}
+    #loginView:before{top:-330px;right:-120px}#loginView:after{bottom:-410px;left:-180px;width:650px;height:650px}
+    #loginView>div{position:relative;z-index:1;border:1px solid rgba(255,255,255,.72)!important;border-radius:30px!important;padding:2.4rem!important;box-shadow:0 32px 90px rgba(0,0,0,.28)!important}
+    #loginView h1,#appView h1,#appView h2,#appView h3{font-family:'Manrope','DM Sans',sans-serif;letter-spacing:-.035em}
+    #loginView h1{font-size:1.55rem!important;font-weight:800!important;color:#173b30!important}
+    #loginView .w-12{width:58px;height:58px;border-radius:19px!important;background:linear-gradient(145deg,#28664e,#153c2d)!important;box-shadow:0 12px 24px rgba(29,98,75,.25);font-size:1.15rem}
+    #loginView input{height:52px;border-radius:15px!important;border-color:#dce5dc!important;background:#fbfcfa!important}
+    #loginBtn{height:52px;border-radius:15px!important;background:linear-gradient(135deg,#28664e,#174432)!important;box-shadow:0 10px 22px rgba(29,98,75,.2)}
+    #appView header{background:rgba(20,49,39,.96)!important;backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 8px 30px rgba(14,35,27,.12)!important}
+    #appView header>div{max-width:1180px!important;padding-top:17px!important;padding-bottom:17px!important}
+    #appView #eventTitle{font-size:1.08rem;font-weight:800;letter-spacing:-.03em}
+    #appView main{max-width:1180px!important;padding-top:.5rem;padding-bottom:4rem}
+    #appView main>section{border:1px solid rgba(222,231,220,.9)!important;border-radius:24px!important;box-shadow:var(--shadow)!important;overflow:hidden}
+    #appView main>section:first-child{background:linear-gradient(135deg,#fff 0%,#f8fbf7 100%);padding:1.65rem!important}
+    #appView main>section:first-child #totalCollected{font-family:'Manrope',sans-serif;font-size:clamp(2rem,4vw,2.7rem);letter-spacing:-.06em;color:#174432}
+    #appView main>section:first-child .bg-emerald-600{background:linear-gradient(90deg,#2f8062,#75a981)!important}
+    #appView main>section:first-child .grid>div{border-radius:16px!important;padding:14px!important}
+    #appView main>section:first-child .grid>div:nth-child(1),#appView main>section:first-child .grid>div:nth-child(2){background:#f2f7f2!important;border-color:#e1ebe1!important}
+    #appView main>section:first-child .grid>div:nth-child(3){background:#fbf3ef!important;border-color:#f0e0d8!important}
+    #appView main>section:first-child .grid>div:nth-child(4){background:#edf6ef!important;border-color:#dcebdd!important}
+    #adminSection>div,#memberSection>div{border-radius:22px!important;border-color:#e2e9e1!important;box-shadow:0 12px 32px rgba(23,47,37,.055)!important;padding:1.45rem!important}
+    #adminSection h3,#memberSection h3{font-size:1.02rem;font-weight:800;color:#1b382c}
+    #appView input,#appView select{min-height:46px;border-radius:13px!important;border:1px solid #dce5dc!important;background-color:#fcfdfb}
+    #appView input:focus,#appView select:focus{border-color:#6e9c7d!important;box-shadow:0 0 0 4px rgba(75,135,91,.12)!important}
+    #appView button{border-radius:13px!important;font-weight:700;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+    #appView button:not(:disabled):hover{transform:translateY(-1px)}
+    #appView button.bg-slate-900,#appView button.bg-emerald-600{box-shadow:0 7px 16px rgba(23,67,50,.14)}
+    #appView .bg-slate-900{background:#193d30!important}
+    #appView .bg-emerald-600{background:#287653!important}
+    #appView .bg-red-600{background:#a84e3e!important}
+    #memberSection>div:first-child{background:radial-gradient(circle at 90% 10%,rgba(115,167,129,.25),transparent 36%),linear-gradient(145deg,#1d4b39,#102c22)!important}
+    #adminSection>div{background:#fff}
+    #adminSection>div:nth-child(3){background:linear-gradient(145deg,#fff 0%,#f8fbf7 100%)}
+    #panelMembers>div,#panelHistory>div,#panelExpenses>div,#panelPayouts>div{padding:1.15rem 1.35rem!important;transition:background .15s ease}
+    #panelMembers>div:hover,#panelHistory>div:hover,#panelExpenses>div:hover,#panelPayouts>div:hover{background:#f7faf6!important}
+    #appView main>section:last-child{background:#fff}
+    #appView main>section:last-child>div:first-child{background:#f6f8f4!important}
+    #appView main>section:last-child button{min-height:48px}
+    #paymentModal>div{border-radius:26px!important;box-shadow:0 30px 90px rgba(0,0,0,.28)}
+    @media(max-width:640px){#loginView>div{padding:1.6rem!important;border-radius:24px!important}#appView main{margin-top:.9rem}#appView main>section:first-child{padding:1.2rem!important}#adminSection>div,#memberSection>div{padding:1.15rem!important}#appView header>div{padding-left:1rem;padding-right:1rem}}
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
@@ -251,19 +298,44 @@
             <p class="text-xs text-slate-500">Nominal di bawah adalah jumlah bersih yang diterima di rekening tujuan (maksimal sebesar Sisa Hak Project Ini).</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Siap Tarik (BorderPay)</p>
-              <p class="text-base font-bold text-emerald-900 mt-0.5" id="bpAvailable">Rp 0</p>
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-3" id="withdrawalOverview">
+            <div class="rounded-2xl p-4 border border-[#dce8dd] bg-[#f2f7f2]">
+              <p class="text-[10px] font-bold uppercase tracking-[.12em] text-[#647c69]">Total saldo BorderPay</p>
+              <p class="text-lg sm:text-xl font-extrabold text-[#1b4936] mt-1" id="bpTotal">—</p>
+              <p class="text-[10px] text-[#829186] mt-1">Tersedia + tertahan</p>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Masih Di-hold (Pending)</p>
-              <p class="text-base font-bold text-slate-700 mt-0.5" id="bpPending">Rp 0</p>
+            <div class="rounded-2xl p-4 border border-[#dce8dd] bg-white">
+              <p class="text-[10px] font-bold uppercase tracking-[.12em] text-[#647c69]">Saldo tersedia</p>
+              <p class="text-lg sm:text-xl font-extrabold text-[#1b4936] mt-1" id="bpAvailable">—</p>
+              <p class="text-[10px] text-[#829186] mt-1">Dapat digunakan sekarang</p>
             </div>
-            <div class="bg-slate-900 text-white rounded-xl p-3">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Sisa Hak Project Ini</p>
-              <p class="text-base font-bold text-white mt-0.5" id="projectRemaining">Rp 0</p>
+            <div class="rounded-2xl p-4 border border-[#e6e9e2] bg-[#f8f9f6]">
+              <p class="text-[10px] font-bold uppercase tracking-[.12em] text-[#7b857c]">Saldo tertahan</p>
+              <p class="text-lg sm:text-xl font-extrabold text-[#526358] mt-1" id="bpPending">—</p>
+              <p class="text-[10px] text-[#929b92] mt-1">Menunggu settlement</p>
             </div>
+            <div class="rounded-2xl p-4 border border-[#e6e9e2] bg-white">
+              <p class="text-[10px] font-bold uppercase tracking-[.12em] text-[#7b857c]">Total hak proyek</p>
+              <p class="text-lg sm:text-xl font-extrabold text-[#253c30] mt-1" id="projectRights">—</p>
+              <p class="text-[10px] text-[#929b92] mt-1">Akumulasi setoran non-tunai</p>
+            </div>
+            <div class="rounded-2xl p-4 border border-[#e6e9e2] bg-white">
+              <p class="text-[10px] font-bold uppercase tracking-[.12em] text-[#7b857c]">Hak belum dicairkan</p>
+              <p class="text-lg sm:text-xl font-extrabold text-[#253c30] mt-1" id="projectRemaining">—</p>
+              <p class="text-[10px] text-[#929b92] mt-1">Setelah pencairan sebelumnya</p>
+            </div>
+            <div class="rounded-2xl p-4 border border-[#cfe2d1] bg-[#edf6ee]">
+              <p class="text-[10px] font-bold uppercase tracking-[.12em] text-[#39724d]">Estimasi bisa ditarik</p>
+              <p class="text-lg sm:text-xl font-extrabold text-[#1b4936] mt-1" id="bpWithdrawable">—</p>
+              <p class="text-[10px] text-[#718c77] mt-1">Sebelum biaya pencairan</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f6f8f4] border border-[#e5ebe2] px-3 py-2.5 mb-4">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-[#3d5747]" id="bpBalanceStatus">Memuat saldo BorderPay…</p>
+              <p class="text-[10px] text-[#89958b] mt-0.5" id="bpBalanceUpdated">Data saldo berasal langsung dari BorderPay.</p>
+            </div>
+            <button type="button" id="refreshBpBalanceBtn" onclick="loadDashboard()" class="px-3 py-2 text-xs font-bold bg-white border border-[#dce5dc] text-[#315b43]">↻ Perbarui saldo</button>
           </div>
 
           <form id="payoutForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -529,14 +601,27 @@
           `<option value="${m.uid}">${m.uid} - ${m.nama}</option>`
         ).join('');
 
-        if (bp_balance && !bp_balance.error) {
+        const balanceOk = bp_balance && !bp_balance.error && Number.isFinite(Number(bp_balance.available)) && Number.isFinite(Number(bp_balance.pending));
+        const projectRights = Number(summary.total_non_cash || 0);
+        const projectRemaining = Number(summary.project_non_cash_remaining || 0);
+        document.getElementById('projectRights').textContent = rp(projectRights);
+        document.getElementById('projectRemaining').textContent = rp(projectRemaining);
+        if (balanceOk) {
+          const bpTotal = Number(bp_balance.total ?? (Number(bp_balance.available) + Number(bp_balance.pending)));
+          const withdrawable = Math.max(0, Math.min(Number(bp_balance.available), projectRemaining));
+          document.getElementById('bpTotal').textContent = rp(bpTotal);
           document.getElementById('bpAvailable').textContent = rp(bp_balance.available);
           document.getElementById('bpPending').textContent = rp(bp_balance.pending);
+          document.getElementById('bpWithdrawable').textContent = rp(withdrawable);
+          document.getElementById('bpBalanceStatus').textContent = 'Terhubung • Saldo berhasil diperbarui';
+          document.getElementById('bpBalanceStatus').className = 'text-xs font-semibold text-emerald-700';
+          document.getElementById('bpBalanceUpdated').textContent = 'Pembaruan: ' + new Date(bp_balance.checked_at || Date.now()).toLocaleString('id-ID') + ' • Estimasi sebelum biaya payout.';
         } else {
-          document.getElementById('bpAvailable').textContent = 'Gagal muat';
-          document.getElementById('bpPending').textContent = '-';
+          ['bpTotal','bpAvailable','bpPending','bpWithdrawable'].forEach(id => document.getElementById(id).textContent = 'Tidak tersedia');
+          document.getElementById('bpBalanceStatus').textContent = 'Gagal mengambil saldo BorderPay';
+          document.getElementById('bpBalanceStatus').className = 'text-xs font-semibold text-red-700';
+          document.getElementById('bpBalanceUpdated').textContent = (bp_balance && bp_balance.error ? bp_balance.error : 'Tidak ada respons saldo dari server.') + ' • Hak proyek tetap dihitung dari transaksi.';
         }
-        document.getElementById('projectRemaining').textContent = rp(summary.project_non_cash_remaining);
       } else {
         document.getElementById('memberSection').classList.remove('hidden');
         document.getElementById('adminSection').classList.add('hidden');
