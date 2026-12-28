@@ -7,7 +7,14 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background:#f4f6fa; }
+    input,select,button{transition:all .18s ease} input:focus,select:focus{border-color:#64748b!important;box-shadow:0 0 0 3px rgba(100,116,139,.14);outline:none} button:disabled{opacity:.58;cursor:not-allowed}
+    #loginView{background:radial-gradient(ellipse at top left,#334155 0%,#0f172a 54%,#090f1d 100%)} #loginView>div{border-radius:28px;box-shadow:0 28px 90px rgba(0,0,0,.32);padding:2rem}
+    #appView header{background:rgba(15,23,42,.96);backdrop-filter:blur(14px)} #appView main{max-width:1100px;padding-bottom:2rem}
+    #appView main>section{border-radius:22px;box-shadow:0 8px 28px rgba(15,23,42,.045)} #appView main>section.bg-white,#adminSection>div,#memberSection>div{border-color:#e5eaf1}
+    #appView main>section:first-child{padding:1.5rem} #appView h3{letter-spacing:-.02em} #appView input,#appView select{min-height:44px;border-radius:12px} #appView button{border-radius:12px}
+    #panelMembers>div,#panelHistory>div,#panelExpenses>div,#panelPayouts>div{padding:1.1rem 1.25rem} #panelMembers>div:hover,#panelHistory>div:hover,#panelExpenses>div:hover,#panelPayouts>div:hover{background:#fafbfc}
+    #paymentModal>div{border-radius:24px} @media(max-width:640px){#appView main{margin-top:1rem}#appView main>section:first-child{padding:1.1rem}#loginView>div{padding:1.5rem}}
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
@@ -203,6 +210,7 @@
             <select id="cashMemberUid" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
             <input type="number" id="cashAmount" placeholder="Nominal (Rp)" min="1000" required class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
             <input type="text" id="cashNotes" placeholder="Catatan (opsional)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input type="password" id="cashPin" placeholder="PIN Admin" required class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
             <button type="submit" id="cashBtn" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">
               Catat Tunai
             </button>
@@ -368,9 +376,9 @@
   </div>
 
   <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxpu65Ca5r29sC9UFF2WRvtIvX7QRceejM_F16mboqgP9hEbjntComiyjZ6K66FOLMW/exec';
-
+    const EDGE_API_URL = 'https://znapitogjybzbrumucrh.supabase.co/functions/v1/makrab-api';
     let currentUid = localStorage.getItem('tabungan_uid') || '';
+    let sessionToken = localStorage.getItem('tabungan_session') || '';
     let dashboardData = null;
     let activeOrderId = null;
 
@@ -412,16 +420,13 @@
     document.getElementById('payMethod').addEventListener('change', updateFeePreview);
 
     async function apiCall(payload) {
-      const res = await fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
+      const headers = { 'Content-Type': 'application/json' };
+      if (sessionToken) headers['x-session-token'] = sessionToken;
+      const res = await fetch(EDGE_API_URL, { method:'POST', headers, body:JSON.stringify(payload) });
       return await res.json();
     }
-
-    if (currentUid) {
-      showApp();
-    }
+    if (currentUid && sessionToken) showApp();
+    else { localStorage.removeItem('tabungan_uid'); localStorage.removeItem('tabungan_session'); currentUid=''; sessionToken=''; }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -439,7 +444,9 @@
           errEl.classList.remove('hidden');
         } else {
           currentUid = res.member.uid;
+          sessionToken = res.session_token;
           localStorage.setItem('tabungan_uid', currentUid);
+          localStorage.setItem('tabungan_session', sessionToken);
           showApp();
         }
       } catch (err) {
@@ -460,6 +467,8 @@
 
     function logout() {
       localStorage.removeItem('tabungan_uid');
+      localStorage.removeItem('tabungan_session');
+      sessionToken = '';
       currentUid = '';
       location.reload();
     }
@@ -691,6 +700,7 @@
         const res = await apiCall({
           action: 'manualCash',
           admin_uid: currentUid,
+          admin_pin: document.getElementById('cashPin').value.trim(),
           target_uid: document.getElementById('cashMemberUid').value,
           amount: Number(document.getElementById('cashAmount').value),
           notes: document.getElementById('cashNotes').value
@@ -699,6 +709,7 @@
         if (res.success) {
           document.getElementById('cashAmount').value = '';
           document.getElementById('cashNotes').value = '';
+          document.getElementById('cashPin').value = '';
           loadDashboard();
         }
       } finally {
