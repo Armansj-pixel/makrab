@@ -1,0 +1,5 @@
+[functions.makrab-api]
+verify_jwt = false
+
+[functions.borderpay-webhook]
+verify_jwt = false
