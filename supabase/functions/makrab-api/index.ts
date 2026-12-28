@@ -36,10 +36,30 @@ const feeCalc=(net:number,method:string)=>{
   return {net:n,fee:gross-n,gross};
 };
 async function borderpay(path:string,method="GET",payload?:unknown) {
-  const key=env("BORDERPAY_API_KEY"); if(!key)throw new Error("BorderPay belum dikonfigurasi.");
-  const r=await fetch((env("BORDERPAY_BASE_URL")||"https://borderpay.id").replace(/\/+$/,"")+path,{method,headers:{Authorization:"Bearer "+key,"X-API-Key":key,"Content-Type":"application/json",Accept:"application/json"},body:payload?JSON.stringify(payload):undefined});
-  const t=await r.text();let d:any;try{d=t?JSON.parse(t):{};}catch{throw new Error("Respons BorderPay bukan JSON.");}
-  if(!r.ok)throw new Error(d?.error?.message||d?.message||"BorderPay HTTP "+r.status);
+  const key=env("BORDERPAY_API_KEY");
+  if(!key) throw new Error("BORDERPAY_API_KEY belum terpasang pada Edge Function.");
+  const base=(env("BORDERPAY_BASE_URL")||"https://borderpay.id").replace(/\/+$/,"").replace(/\/api\/v1$/i,"");
+  const normalizedPath=path.startsWith("/api/v1/")?path:"/api/v1"+(path.startsWith("/")?path:"/"+path);
+  const url=base+normalizedPath;
+  let r:Response;
+  try {
+    r=await fetch(url,{method,headers:{Authorization:"Bearer "+key,"Content-Type":"application/json",Accept:"application/json"},body:payload?JSON.stringify(payload):undefined});
+  } catch(e) {
+    console.error("BorderPay network error", {path:normalizedPath,message:e instanceof Error?e.message:"network error"});
+    throw new Error("Tidak dapat terhubung ke BorderPay. Periksa koneksi layanan atau coba lagi.");
+  }
+  const raw=await r.text();
+  let d:any;
+  try { d=raw?JSON.parse(raw):{}; } catch {
+    console.error("BorderPay invalid JSON", {path:normalizedPath,status:r.status});
+    throw new Error("BorderPay mengirim respons yang tidak dikenali (HTTP "+r.status+").");
+  }
+  if(!r.ok) {
+    const code=d?.error?.code||d?.code||"";
+    const message=d?.error?.message||d?.message||"Permintaan BorderPay ditolak.";
+    console.error("BorderPay API error", {path:normalizedPath,status:r.status,code,message});
+    throw new Error("BorderPay HTTP "+r.status+(code?" ("+code+")":"")+": "+message);
+  }
   return d;
 }
 async function admin(member:any,pin:string) {
@@ -67,7 +87,7 @@ async function action(b:any,m:any) {
         m.role==="admin"?db.from("tabungan_transactions").select("*").order("created_at",{ascending:false}).limit(50):db.from("tabungan_transactions").select("*").eq("member_uid",m.uid).order("created_at",{ascending:false}).limit(30),
         db.from("tabungan_transactions").select("amount,payment_method").eq("status","PAID"),
         db.from("tabungan_expenses").select("*").order("created_at",{ascending:false}).limit(50),
-        db.from("tabungan_payouts").select("*").order("created_at",{ascending:false}).limit(30)
+        db.from("tabungan_payouts").select("*").order("created_at",{ascending:false})
       ]);
       for(const q of qs)if(q.error)throw q.error;
       const [settings,membersQ,txQ,paidQ,expensesQ,payoutsQ]=qs, members=membersQ.data||[],paid=paidQ.data||[],expenses=expensesQ.data||[],payouts=payoutsQ.data||[];
@@ -75,8 +95,20 @@ async function action(b:any,m:any) {
       const noncash=paid.filter((x:any)=>String(x.payment_method).toUpperCase()!=="TUNAI").reduce((s:number,x:any)=>s+Number(x.amount||0),0);
       const collected=members.reduce((s:number,x:any)=>s+Number(x.total_paid||0),0),expensesTotal=expenses.reduce((s:number,x:any)=>s+Number(x.amount||0),0);
       const payoutTotal=payouts.filter((x:any)=>String(x.status).toLowerCase()!=="failed").reduce((s:number,x:any)=>s+Number(x.total_deducted||x.amount||0),0);
-      let balance=null;if(m.role==="admin"){try{const x=await borderpay("/api/v1/balance");balance={available:Number(x.available||0),pending:Number(x.pending||0),currency:x.currency||"IDR"};}catch(e){balance={error:e instanceof Error?e.message:"Saldo tidak tersedia"};}}
-      const visiblePayouts=m.role==="admin"?payouts:payouts.map((p:any)=>({...p,account_number:p.account_number?String(p.account_number).replace(/.(?=.{4})/g,"•"):null}));
+      let balance=null;
+      if(m.role==="admin"){
+        try {
+          const x=await borderpay("/api/v1/balance");
+          const payload=x?.balance||x?.data?.balance||x?.data||x;
+          const available=Number(payload?.available),pending=Number(payload?.pending);
+          if(!Number.isFinite(available)||!Number.isFinite(pending)) throw new Error("Format respons saldo BorderPay tidak sesuai. Pastikan API key dan endpoint menggunakan akun yang benar.");
+          balance={available,pending,total:available+pending,currency:payload?.currency||"IDR",checked_at:new Date().toISOString()};
+        } catch(e) {
+          balance={error:e instanceof Error?e.message:"Saldo BorderPay tidak tersedia"};
+        }
+      }
+      const latestPayouts=payouts.slice(0,30);
+      const visiblePayouts=m.role==="admin"?latestPayouts:latestPayouts.map((p:any)=>({...p,account_number:p.account_number?String(p.account_number).replace(/.(?=.{4})/g,"•"):null}));
       return {success:true,settings:settings.data||{},me:m,summary:{total_collected:collected,total_target:Number(settings.data?.total_target||7500000),total_cash:cash,total_non_cash:noncash,total_expenses:expensesTotal,net_balance:collected-expensesTotal,total_payout:payoutTotal,project_non_cash_remaining:Math.max(0,noncash-payoutTotal),member_count:members.length,lunas_count:members.filter((x:any)=>Number(x.total_paid)>=Number(x.target_amount)).length},bp_balance:balance,payouts:visiblePayouts,expenses,members,transactions:txQ.data||[]};
     }
     case "createPayment": {
