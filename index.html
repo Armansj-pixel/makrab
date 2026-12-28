@@ -63,6 +63,77 @@
     #paymentModal>div{border-radius:26px!important;box-shadow:0 30px 90px rgba(0,0,0,.28)}
     @media(max-width:640px){#loginView>div{padding:1.6rem!important;border-radius:24px!important}#appView main{margin-top:.9rem}#appView main>section:first-child{padding:1.2rem!important}#adminSection>div,#memberSection>div{padding:1.15rem!important}#appView header>div{padding-left:1rem;padding-right:1rem}}
   </style>
+
+  <style id="makrab-visual-refresh">
+    :root{--mk-forest:#174b38;--mk-deep:#103426;--mk-mint:#e9f2e9;--mk-gold:#c69a55;--mk-ink:#172b22;--mk-muted:#75847a;--mk-border:#e3eae2}
+    body{background:#f3f6f1!important}
+    #appView{background:radial-gradient(ellipse at 8% 0%,rgba(197,219,194,.42),transparent 32%),linear-gradient(180deg,#f7f9f5 0%,#eff3ed 100%)}
+    #appView header{background:rgba(16,52,38,.97)!important}
+    #appView header>div{max-width:1240px!important;min-height:72px}
+    #appView header #eventTitle{font-size:1.12rem!important;letter-spacing:-.04em}
+    #appView header #userBadge{color:#c5d7c9!important;font-size:.76rem;letter-spacing:.01em}
+    #appView header button{padding:.65rem 1rem!important;border:1px solid rgba(255,255,255,.13)!important}
+    #appView header button:first-of-type{background:rgba(255,255,255,.1)!important}
+    #appView main{max-width:1240px!important;padding-top:1.15rem!important;gap:1.25rem!important}
+    #appView main>section{border:1px solid var(--mk-border)!important;border-radius:26px!important;box-shadow:0 12px 36px rgba(27,58,41,.055)!important}
+    #appView main>section:first-child{position:relative;background:linear-gradient(125deg,#fff 0%,#f8fbf6 68%,#edf5eb 100%)!important;padding:clamp(1.25rem,3vw,2rem)!important}
+    #appView main>section:first-child:after{content:"";position:absolute;right:-55px;top:-90px;width:250px;height:250px;border:1px solid rgba(45,111,77,.08);border-radius:50%;box-shadow:0 0 0 28px rgba(45,111,77,.025),0 0 0 58px rgba(45,111,77,.02);pointer-events:none}
+    #appView main>section:first-child>div:first-child{position:relative;z-index:1}
+    #appView main>section:first-child p:first-child{letter-spacing:.12em!important;font-size:.68rem!important;color:#78877b!important}
+    #appView main>section:first-child #totalCollected{font-size:clamp(2.35rem,5vw,3.5rem)!important;line-height:1.08;color:var(--mk-forest)!important}
+    #appView main>section:first-child #totalTarget{font-size:1rem!important;color:#344c3d!important}
+    #appView main>section:first-child .grid{position:relative;z-index:1;gap:.7rem!important}
+    #appView main>section:first-child .grid>div{padding:1rem!important;border-radius:18px!important;min-height:82px;display:flex;flex-direction:column;justify-content:center}
+    #appView main>section:first-child .grid>div p:first-child{font-size:.62rem!important;letter-spacing:.09em!important}
+    #appView main>section:first-child .grid>div p:last-child{font-size:clamp(.9rem,2vw,1.08rem)!important;font-weight:800!important;letter-spacing:-.025em}
+    #groupProgressBar{background:linear-gradient(90deg,#2b7654,#91b58a)!important}
+    #appView main>section:first-child .w-full.bg-slate-200{height:10px!important;background:#e7eee5!important}
+    #memberSection>div,#adminSection>div{border-radius:23px!important;padding:clamp(1.1rem,2.5vw,1.65rem)!important}
+    #memberSection>div:first-child{background:radial-gradient(circle at 92% 8%,rgba(157,196,153,.23),transparent 35%),linear-gradient(145deg,#1d5a40,#103426)!important;border:0!important;min-height:250px}
+    #memberSection>div:first-child #meName{font-size:1.5rem!important}
+    #adminSection>div{background:#fff!important}
+    #adminSection h3,#memberSection h3{font-size:1.05rem!important;letter-spacing:-.025em;margin-bottom:1rem!important}
+    #adminSection>div:nth-child(3){background:linear-gradient(135deg,#fff 0%,#f5f9f3 100%)!important}
+    #adminSection input,#adminSection select,#memberSection input,#memberSection select{background:#fbfdf9!important}
+    #appView input,#appView select{border-color:#dce6dc!important}
+    #appView button{letter-spacing:-.01em}
+    #appView button.bg-emerald-600,#appView button.bg-slate-900{background:linear-gradient(135deg,#286d4d,#174b38)!important}
+    #appView button.bg-red-600{background:linear-gradient(135deg,#b45b4a,#914334)!important}
+    #appView main>section:last-child{background:#fff!important}
+    #appView main>section:last-child>div:first-child{background:#f6f9f4!important;border-bottom:1px solid #e8eee6}
+    #appView main>section:last-child button{min-height:50px!important}
+    #appView main>section:last-child button.border-b-2{transition:color .18s,border-color .18s}
+    #panelMembers>div,#panelHistory>div,#panelExpenses>div{padding:1.1rem 1.25rem!important;border-bottom:1px solid #edf1eb}
+    #panelMembers>div:last-child,#panelHistory>div:last-child,#panelExpenses>div:last-child{border-bottom:0}
+    #panelMembers>div:hover,#panelHistory>div:hover,#panelExpenses>div:hover{background:#f8fbf7!important}
+    #paymentModal>div{border:1px solid rgba(255,255,255,.25)!important}
+    #loginView{background:radial-gradient(ellipse at 15% 12%,#477a5e 0%,#1d503b 38%,#0d2b20 100%)!important}
+    #loginView>div{max-width:440px!important;padding:2.5rem!important;border-radius:30px!important;box-shadow:0 34px 100px rgba(0,0,0,.32)!important}
+    #loginView .w-12{width:64px!important;height:64px!important;border-radius:21px!important;font-family:Manrope,sans-serif;font-size:1.25rem!important}
+    #loginView h1{font-size:1.65rem!important;line-height:1.2!important}
+    #loginView p{line-height:1.6}
+    #loginView label{letter-spacing:.1em}
+    #loginView input{font-size:1rem!important}
+    @media(min-width:768px){
+      #appView main{display:flex;flex-direction:column}
+      #adminSection{gap:1.25rem!important}
+      #adminSection>div{padding:1.65rem!important}
+    }
+    @media(max-width:640px){
+      #appView header>div{min-height:64px;padding-top:12px!important;padding-bottom:12px!important}
+      #appView header button{font-size:.72rem!important;padding:.55rem .75rem!important}
+      #appView main{padding-left:13px!important;padding-right:13px!important;margin-top:.35rem!important}
+      #appView main>section{border-radius:21px!important}
+      #appView main>section:first-child{padding:1.15rem!important}
+      #appView main>section:first-child .grid>div{padding:.75rem!important;min-height:72px}
+      #memberSection>div:first-child{min-height:220px}
+      #adminSection>div{padding:1.1rem!important}
+      #appView main>section:last-child button{font-size:.72rem!important}
+      #loginView>div{padding:1.55rem!important;margin:12px}
+    }
+    @media(prefers-reduced-motion:reduce){#appView *{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
